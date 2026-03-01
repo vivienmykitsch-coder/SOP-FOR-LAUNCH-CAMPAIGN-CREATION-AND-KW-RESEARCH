@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Campaign Launch & KW Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f0eb;
+    --surface: #faf6f2;
+    --surface2: #ede8e2;
+    --border: #d9cfc6;
+    --accent: #c2674a;
+    --accent2: #5e8fa8;
+    --accent3: #b85a3d;
+    --text: #2e2118;
+    --muted: #8a7060;
+    --green: #4a7c6b;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .badge {
+    background: rgba(194,103,74,0.1);
+    border: 1px solid rgba(194,103,74,0.3);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  /* LAYOUT */
+  .shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* SIDEBAR */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+
+  .nav-section { margin-bottom: 1.5rem; }
+  .nav-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.25rem;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(194,103,74,0.07); }
+  .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+
+  /* MAIN */
+  main { padding: 2rem; overflow-y: auto; }
+
+  /* HERO */
+  .hero {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(194,103,74,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero p { color: var(--muted); font-size: 13px; max-width: 500px; }
+
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat { }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title .icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .icon-yellow { background: rgba(194,103,74,0.15); }
+  .icon-blue { background: rgba(94,143,168,0.15); }
+  .icon-orange { background: rgba(184,90,61,0.15); }
+  .icon-green { background: rgba(74,124,107,0.15); }
+
+  /* TOOLS LIST */
+  .tool-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tool-item:last-child { border-bottom: none; }
+
+  .tool-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .tool-name { font-weight: 500; font-size: 13px; }
+  .tool-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* BUDGET DISPLAY */
+  .budget-bar {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .budget-label { font-size: 12px; color: var(--muted); }
+  .budget-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .budget-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .range-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .range-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    border-radius: 2px;
+  }
+
+  /* CAMPAIGN TYPES */
+  .camp-type {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .camp-abbr {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  .tag-sp { background: rgba(194,103,74,0.12); color: var(--accent); }
+  .tag-mpt { background: rgba(94,143,168,0.12); color: var(--accent2); }
+  .tag-mkw { background: rgba(184,90,61,0.12); color: var(--accent3); }
+  .tag-skc { background: rgba(74,124,107,0.12); color: var(--green); }
+
+  /* CHECKLIST */
+  .check-section { margin-bottom: 1rem; }
+  .check-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    font-size: 12.5px;
+    color: var(--text);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.1s;
+    padding-left: 4px;
+  }
+
+  .check-item:hover { background: rgba(255,255,255,0.03); }
+
+  .checkbox {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .checkbox.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  /* WARNING BOX */
+  .warning {
+    background: rgba(184,90,61,0.08);
+    border: 1px solid rgba(184,90,61,0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .warning-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .warning-title { font-weight: 600; font-size: 13px; color: var(--accent3); margin-bottom: 0.25rem; }
+  .warning-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* TRIGGER CONDITIONS */
+  .condition {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .cond-num {
+    width: 20px; height: 20px;
+    background: rgba(232,255,71,0.15);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .cond-text { font-size: 12.5px; }
+  .cond-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* NAMING EXAMPLE */
+  .naming-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-bottom: 0.4rem;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+
+  .naming-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* SECTION HEADING */
+  .section-heading {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* PROGRESS TRACKER */
+  .progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+  .progress-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .progress-bar-outer {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* RBB STRATEGY */
+  .strategy-block {
+    border-left: 2px solid var(--accent2);
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+  }
+  .strategy-block.orange { border-left-color: var(--accent3); }
+
+  .strategy-title { font-weight: 600; font-size: 13px; margin-bottom: 0.3rem; }
+  .strategy-text { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* SECTION PANELS */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* ABBREV TABLE */
+  .abbrev-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+  }
+  .abbrev-item {
+    background: var(--surface2);
+    border-radius: 5px;
+    padding: 0.4rem 0.6rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Campaign SOP
+  </div>
+  <div class="header-meta">
+    <span>Last Updated: Jan 2026</span>
+    <span class="badge">v1.0</span>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item active" onclick="showSection('overview', this)">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Sections</div>
+      <a class="nav-item" onclick="showSection('keywords', this)">
+        <span class="nav-icon">🔍</span> KW Research
+      </a>
+      <a class="nav-item" onclick="showSection('setup', this)">
+        <span class="nav-icon">⚙️</span> Campaign Setup
+      </a>
+      <a class="nav-item" onclick="showSection('naming', this)">
+        <span class="nav-icon">🏷️</span> Naming Conventions
+      </a>
+      <a class="nav-item" onclick="showSection('strategy', this)">
+        <span class="nav-icon">📈</span> Advanced Strategy
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Launch</div>
+      <a class="nav-item" onclick="showSection('checklist', this)">
+        <span class="nav-icon">✅</span> Launch Checklist
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- OVERVIEW PANEL -->
+    <div class="section-panel active" id="panel-overview">
+      <div class="hero">
+        <div class="hero-eyebrow">Standard Operating Procedure</div>
+        <h1>Campaign Launch &<br>KW Research</h1>
+        <p>Complete guide for keyword selection, campaign creation, naming conventions, and launch readiness across Amazon PPC campaigns.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-val">$25–$50</div>
+            <div class="stat-lbl">Budget per Campaign</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">100+</div>
+            <div class="stat-lbl">Min. KW Sales</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">$0.40</div>
+            <div class="stat-lbl">Default Bid CPC</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">5+</div>
+            <div class="stat-lbl">KWs per MKW Campaign</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Cards -->
+      <div class="section-heading">Quick Reference</div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title"><span class="icon icon-yellow">🔍</span> KW Tools</div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">Datarova Keyword Spy</div><div class="tool-desc">Competitive keyword analysis</div></div></div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">Smartscout</div><div class="tool-desc">Custom segments research</div></div></div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">Reverse ASIN</div><div class="tool-desc">Discover competitor keywords</div></div></div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">SQP</div><div class="tool-desc">Not available for new launches</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-blue">💰</span> Budget Settings</div>
+          <div class="budget-bar">
+            <div>
+              <div class="budget-label">Initial Budget / Campaign</div>
+              <div class="budget-range">
+                <span style="font-size:11px;color:var(--muted)">$25</span>
+                <div class="range-track"><div class="range-fill" style="width:70%;background:var(--accent)"></div></div>
+                <span style="font-size:11px;color:var(--muted)">$50</span>
+              </div>
+            </div>
+          </div>
+          <div class="budget-bar">
+            <div>
+              <div class="budget-label">Default Bid CPC</div>
+              <div class="budget-range">
+                <span style="font-size:11px;color:var(--muted)">$0.40</span>
+                <div class="range-track"><div class="range-fill" style="width:50%;background:var(--accent2)"></div></div>
+                <span style="font-size:11px;color:var(--muted)">$0.50</span>
+              </div>
+            </div>
+          </div>
+          <div class="budget-bar">
+            <div>
+              <div class="budget-label">Branded Bid Cap</div>
+              <div class="budget-range">
+                <span style="font-size:11px;color:var(--muted)">Max</span>
+                <div class="range-track"><div class="range-fill" style="width:80%;background:var(--accent3)"></div></div>
+                <span style="font-size:11px;color:var(--muted)">$0.40</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-green">⚡</span> Ranking Triggers</div>
+          <div class="condition">
+            <div class="cond-num">01</div>
+            <div><div class="cond-text">Sufficient Positive Reviews</div><div class="cond-sub">Enough rating to compete effectively</div></div>
+          </div>
+          <div class="condition">
+            <div class="cond-num">02</div>
+            <div><div class="cond-text">Market Share Growth</div><div class="cond-sub">Increasing share in MyRealProfit</div></div>
+          </div>
+          <div class="condition">
+            <div class="cond-num">03</div>
+            <div><div class="cond-text">Strong Conversion</div><div class="cond-sub">Week-over-week Brand vs ASIN improvement</div></div>
+          </div>
+          <div class="condition">
+            <div class="cond-num">04</div>
+            <div><div class="cond-text">Fully Optimized Listing</div><div class="cond-sub">Before any aggressive ranking spend</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warning">
+        <div class="warning-icon">⚠️</div>
+        <div>
+          <div class="warning-title">Do Not Increase Ranking Bids Prematurely</div>
+          <div class="warning-text">Do not increase bids aggressively on ranking campaigns until ALL trigger conditions are met. Premature ranking pushes can waste budget and negatively impact campaign efficiency.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KW RESEARCH PANEL -->
+    <div class="section-panel" id="panel-keywords">
+      <div class="section-heading">Keyword Research</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon icon-yellow">🔍</span> Research Tools</div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">Datarova Keyword Spy</div><div class="tool-desc">Primary competitive keyword analysis tool. Use for identifying where top competitors are ranking.</div></div></div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">Smartscout</div><div class="tool-desc">Use custom segments for targeted keyword research and niche identification.</div></div></div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">Reverse ASIN</div><div class="tool-desc">Discover competitor keywords by analyzing their ASINs directly.</div></div></div>
+          <div class="tool-item"><div class="tool-dot"></div><div><div class="tool-name">SQP (Search Query Performance)</div><div class="tool-desc">⚠️ Not available for new launches during the first few weeks.</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-blue">📋</span> Selection Criteria</div>
+          <div class="condition" style="border: 1px solid var(--border); margin-bottom:0.5rem;">
+            <div class="cond-num">▶</div>
+            <div>
+              <div class="cond-text" style="font-weight:600;">Minimum 100+ Sales</div>
+              <div class="cond-sub">Only add keywords with 100+ sales before adding to Datarova projects.</div>
+            </div>
+          </div>
+          <div class="condition" style="border: 1px solid var(--border); margin-bottom:0.5rem;">
+            <div class="cond-num">▶</div>
+            <div>
+              <div class="cond-text" style="font-weight:600;">Prioritize High Volume</div>
+              <div class="cond-sub">The higher the keyword sales volume, the better. Focus on high-priority, high-volume keywords.</div>
+            </div>
+          </div>
+          <div class="condition" style="border: 1px solid var(--border);">
+            <div class="cond-num">▶</div>
+            <div>
+              <div class="cond-text" style="font-weight:600;">Catalog Coordination</div>
+              <div class="cond-sub">After adding keywords, notify your catalog partner to ensure keywords are integrated into the listing.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP PANEL -->
+    <div class="section-panel" id="panel-setup">
+      <div class="section-heading">Campaign Setup</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon icon-blue">📁</span> Portfolio Naming</div>
+          <div class="naming-label">For Product Variations</div>
+          <div class="naming-box">PARENT SHORT NAME + PARENT ASIN | PPC MANAGER</div>
+          <div class="naming-label" style="margin-top:0.75rem;">For Single ASIN</div>
+          <div class="naming-box">PARENT SHORT NAME + SHORT NAME + ASIN | PPC MANAGER</div>
+          <div class="naming-label" style="margin-top:0.75rem;">Sample</div>
+          <div class="naming-box" style="color:var(--green)">SCALP MASSAGER TERRACOTTA B0CGY8BVXT | VIVIEN 01/22</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-yellow">💰</span> Budget & Bids</div>
+          <div class="budget-bar">
+            <div>
+              <div class="budget-label">Initial Budget per Campaign</div>
+              <div class="budget-val" style="margin-top:4px;">$25 – $50</div>
+            </div>
+          </div>
+          <div class="budget-bar">
+            <div>
+              <div class="budget-label">Default Bid CPC</div>
+              <div class="budget-val" style="margin-top:4px;">$0.40 – $0.50</div>
+            </div>
+          </div>
+          <div class="budget-bar">
+            <div>
+              <div class="budget-label">Branded Targeting Bid Cap</div>
+              <div class="budget-val" style="margin-top:4px; color: var(--accent3);">Max $0.40</div>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem; font-size:12px; color:var(--muted);">Pre-launch: Confirm shipment status via ASANA before portfolio creation.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title"><span class="icon icon-green">📊</span> Campaign Structure Options</div>
+        <div class="grid-2">
+          <div>
+            <div class="camp-type">
+              <div>
+                <div style="font-size:13px;font-weight:500;">SKC — Single Keyword Campaign</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">Dedicated campaign for one high-priority keyword</div>
+              </div>
+              <span class="camp-abbr tag-skc">SKC</span>
+            </div>
+            <div class="camp-type">
+              <div>
+                <div style="font-size:13px;font-weight:500;">MKW — Multi-Keyword</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">Minimum 5 keywords per campaign</div>
+              </div>
+              <span class="camp-abbr tag-mkw">MKW</span>
+            </div>
+          </div>
+          <div>
+            <div class="condition">
+              <div class="cond-num">ℹ️</div>
+              <div><div class="cond-text">Early Ranking Setup</div><div class="cond-sub">Set ranking campaigns with minimum bids early. Only push aggressively once all 4 trigger conditions are met — reviews, market share, conversion, and listing optimization.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAMING PANEL -->
+    <div class="section-panel" id="panel-naming">
+      <div class="section-heading">Naming Conventions</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon icon-blue">🏷️</span> Campaign Name Format</div>
+          <div class="naming-label">All Variants</div>
+          <div class="naming-box">PARENT SHORT NAME + ALL VARIANT</div>
+          <div class="naming-label" style="margin-top:0.75rem;">Single ASIN</div>
+          <div class="naming-box">PARENT SHORT NAME + SHORT NAME + ASIN</div>
+
+          <div style="margin-top:1rem;">
+            <div class="naming-label">Individual ASIN Examples</div>
+            <div class="naming-box">FACIAL ICE ROLLERS FACIAL ICE ROLLERS PINK B07VHCNHF6-SPA-CATCH ALL DOWN</div>
+            <div class="naming-box">FACIAL ICE ROLLERS FACIAL ICE ROLLERS MINI B09154CZ21-SPA-CATCH ALL DOWN</div>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <div class="naming-label">All Variant Examples</div>
+            <div class="naming-box">FACIAL ICE ROLLERS ALL VARIANT-SP-MPT-CAT/EXP-DOWN</div>
+            <div class="naming-box">FACIAL ICE ROLLERS ALL VARIANT-SP-MKW-PHRASE/KWG DOWN</div>
+            <div class="naming-box">FACIAL ICE ROLLERS ALL VARIANT-SP-MKW-EXACT DOWN</div>
+            <div class="naming-box">FACIAL ICE ROLLERS ALL VARIANT-SP-MPT-EXACT DOWN</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-yellow">📖</span> Abbreviation Reference</div>
+          <div class="abbrev-grid">
+            <div class="abbrev-item"><span class="camp-abbr tag-sp">SP</span><span>Sponsored Products</span></div>
+            <div class="abbrev-item"><span class="camp-abbr tag-mpt">MPT</span><span>Multi-Product Targeting</span></div>
+            <div class="abbrev-item"><span class="camp-abbr tag-mkw">MKW</span><span>Multi-Keyword</span></div>
+            <div class="abbrev-item"><span class="camp-abbr tag-skc">SKC</span><span>Single Keyword Campaign</span></div>
+            <div class="abbrev-item"><span style="font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.07)">SPA</span><span>SP Automatic</span></div>
+            <div class="abbrev-item"><span style="font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.07)">RBB</span><span>Rule Bid Based</span></div>
+            <div class="abbrev-item"><span style="font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.07)">CAT/EXP</span><span>Category/Expanded</span></div>
+            <div class="abbrev-item"><span style="font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.07)">KWG</span><span>Keyword Group</span></div>
+            <div class="abbrev-item"><span style="font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.07)">DOWN</span><span>Bid Adj. Modifier</span></div>
+            <div class="abbrev-item"><span style="font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.07)">MPT-X</span><span>MPT Exact</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRATEGY PANEL -->
+    <div class="section-panel" id="panel-strategy">
+      <div class="section-heading">Advanced Strategy — RBB</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon icon-blue">📊</span> Multi-Keyword Campaign (RBB)</div>
+          <div class="strategy-block">
+            <div class="strategy-title">Mix Branded + Non-Branded</div>
+            <div class="strategy-text">Mix branded keywords or keyword groups targeting branded keywords into other multi-keyword campaigns for scaling purposes.</div>
+          </div>
+          <div class="strategy-block">
+            <div class="strategy-title">Goal: Higher Blended ROAS</div>
+            <div class="strategy-text">Once target ROAS is consistently maintained, gradually reduce bids on branded keywords while increasing bids on relevant non-branded keywords.</div>
+          </div>
+          <div class="strategy-block">
+            <div class="strategy-title">End State</div>
+            <div class="strategy-text">Campaign should no longer rely on branded traffic — driven primarily by non-branded keyword performance.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-orange">🎯</span> Multi-Product Campaign (RBB)</div>
+          <div class="strategy-block orange">
+            <div class="strategy-title">Do NOT Negate Your Brand Initially</div>
+            <div class="strategy-text">Except for the specific ASINs you are running this campaign for. This prevents cannibalizing your own ASINs while maintaining campaign effectiveness.</div>
+          </div>
+          <div class="strategy-block orange">
+            <div class="strategy-title">Apply Same Strategy as MKW</div>
+            <div class="strategy-text">Follow the same graduated approach as multi-keyword campaigns: start with branded mix, optimize toward non-branded, then reduce branded dependency over time.</div>
+          </div>
+          <div style="margin-top:1rem; background:rgba(184,90,61,0.07); border:1px solid rgba(184,90,61,0.2); border-radius:6px; padding:0.75rem; font-size:12px; color:var(--muted);">
+            ⚠️ Negating brand initially can cannibalize your own ASINs — avoid this until the campaign is stable.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon icon-green">📡</span> Dashboard Verification (MyRealProfit)</div>
+        <div class="grid-3" style="margin-top:0.5rem;">
+          <div class="condition"><div class="cond-num">✓</div><div><div class="cond-text">All campaigns show "Delivering" status</div></div></div>
+          <div class="condition"><div class="cond-num">✓</div><div><div class="cond-text">Budget allocations match $25–$50 range</div></div></div>
+          <div class="condition"><div class="cond-num">✓</div><div><div class="cond-text">Monitor impressions regularly across all campaign types</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST PANEL -->
+    <div class="section-panel" id="panel-checklist">
+      <div class="section-heading">Launch Checklist</div>
+
+      <div class="progress-header">
+        <span style="font-size:13px;font-weight:500;">Completion Progress</span>
+        <span class="progress-count" id="prog-count">0 / 14</span>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="prog-bar"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon icon-yellow">🚀</span> Pre-Launch Setup</div>
+
+          <div class="check-section">
+            <div class="check-section-title">Preparation</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Shipment status confirmed in ASANA</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Keywords researched with minimum 100+ sales</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Keywords added to Datarova</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Catalog partner notified of new keywords</div>
+          </div>
+
+          <div class="check-section">
+            <div class="check-section-title">Portfolio & Bids</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Portfolio created with proper naming convention</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Budget set between $25–$50 per campaign</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Default bids set at $0.40–$0.50</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Branded targeting capped at $0.40 maximum</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon icon-green">✅</span> Campaign Verification</div>
+
+          <div class="check-section">
+            <div class="check-section-title">Campaign Configuration</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Ranking campaigns set up with minimum bids (SKC or MKW with 5+ keywords)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> All campaigns follow naming conventions</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> RBB strategy implemented (if applicable)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> Brand negations configured correctly</div>
+          </div>
+
+          <div class="check-section">
+            <div class="check-section-title">Go-Live Verification</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> All campaigns verified as "Delivering" status</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkbox">✓</div> MyRealProfit tracking configured for conversion & market share</div>
+          </div>
+
+          <div style="margin-top:1rem; background:rgba(74,222,128,0.06); border:1px solid rgba(74,222,128,0.2); border-radius:6px; padding:0.75rem; font-size:12px; color:var(--muted);">
+            📋 Ranking Push Readiness: reviews sufficient · market share growing · Brand vs ASIN conversion improving WoW
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function showSection(id, el) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function toggleCheck(el) {
+    const cb = el.querySelector('.checkbox');
+    cb.classList.toggle('checked');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('#panel-checklist .checkbox');
+    const checked = document.querySelectorAll('#panel-checklist .checkbox.checked');
+    const pct = (checked.length / all.length) * 100;
+    document.getElementById('prog-bar').style.width = pct + '%';
+    document.getElementById('prog-count').textContent = checked.length + ' / ' + all.length;
+  }
+
+  // Remove checkmarks from unchecked boxes visually
+  document.querySelectorAll('.checkbox').forEach(cb => {
+    cb.textContent = '';
+    cb.addEventListener('click', function(e) {
+      if (this.classList.contains('checked')) this.textContent = '✓';
+      else this.textContent = '';
+    });
+  });
+</script>
+</body>
+</html>
